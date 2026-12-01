@@ -1,0 +1,35 @@
+/* MENU: RAP Final
+   Dipecah dari app.js lama. Semua file js/ berbagi satu lingkup global, urutan muatnya ada di index.html. */
+let ff=null;
+const SEC=[['Material','MATERIAL','NAMA BARANG','TOKO'],['Jasa','JASA','NAMA JASA','KETERANGAN'],['Operasional','OPERASIONAL','NAMA KEGIATAN','KETERANGAN']],
+outBy=(n,j)=>j==='Material'?S.output.filter(r=>r.alokasi==='Project'&&r.customer===n&&(r.jenis||'Material')==='Material'):(S.rapa.find(x=>x.project===n)||{items:[]}).items.filter(r=>jn(r)===(j==='Jasa'?'jasa':'oper')).map(r=>({tgl:r.tgl,material:r.material,qty:r.qty,satuan:r.satuan,harga:r.harga,toko:r.ket||'',_ra:1})),
+sumQ=L=>L.reduce((a,r)=>a+(+r.qty||0)*(+r.harga||0),0),
+finTot=n=>{const m=sumQ(outBy(n,'Material')),j=sumQ(outBy(n,'Jasa')),o=sumQ(outBy(n,'Operasional'));return{mat:m,jasa:j,oper:o,total:m+j+o}};
+function finCards(){const q=(qs.rap||'').toLowerCase(),L=S.projects.filter(p=>!q||[p.nama,p.kode,p.alamat].join(' ').toLowerCase().includes(q)),ln=(l,v)=>`<div style='display:flex;justify-content:space-between;gap:10px'><span style='color:var(--mu)'>${l}</span><span>${v}</span></div>`;
+return L.length?L.map(p=>{const i=S.projects.indexOf(p),t=finTot(p.nama),bg=+p.budget||0,mg=bg-t.total,has=t.total>0;
+return `<div class='fc' data-fa='o' data-i='${i}'><div class='fn'>${FSV}${esc(p.nama)}</div><div class='fs'>${esc(p.kode||'-')}</div><div style='margin-top:10px;font-size:13px;display:grid;gap:4px'>${ln('Nominal Project',fmt(bg))}${ln('RAP Final',has?fmt(t.total):'-')}${ln('Margin Sisa',has?`<b class='${mg<0?'neg':'pos'}'>${fmt(mg)}</b>`:'-')}</div></div>`}).join(''):`<div class='em' style='grid-column:1/-1'>${q?'Folder tidak ditemukan':'Belum ada project. Tambahkan customer di menu Daftar Project.'}</div>`}
+function rapfinal(){if(ff)return finDetail();
+return `<div>${title('rap')}<div style='color:var(--mu);margin:-12px 0 14px 52px'>${dStr()}</div></div><div style='margin-bottom:14px'><input id='qs' data-q='rap' placeholder='Cari nama folder...' style='max-width:260px' value="${qa(qs.rap||'')}"></div><h2 class='sh' style='font-size:16px;margin-top:0'>RAP FINAL (${S.projects.length} folder)</h2><div class='fg' id='tb'>${finCards()}</div>`}
+function finItems(){const q=(qs.finitem||'').toLowerCase(),ok=r=>!q||[dmy(r.tgl),r.material,r.qty,r.satuan,r.harga,(+r.qty||0)*(+r.harga||0),r.toko].join(' ').toLowerCase().includes(q);
+const sec=([j,t,nm,last])=>{const A=outBy(ff,j),L=A.filter(ok);return `<h2 class='sh' style='font-size:16px'>${t} (${L.length})</h2><div class='box tw'><table><tr><th>TGL INPUT</th><th>${nm}</th><th>QTY</th><th>SATUAN</th><th>HARGA SATUAN</th><th>JUMLAH</th><th>${last}</th><th></th></tr>${L.length?L.map(r=>{const gi=S.output.indexOf(r);if(!r._ra&&fre&&fre.i===gi){const f=fre.f,I=(k,ty,w)=>`<td><input data-fe='${k}' type='${ty}' value="${qa(f[k]??'')}" style='${w}'></td>`;return `<tr>${I('tgl','date','min-width:130px')}${I('material','text','min-width:150px')}${I('qty','number','width:70px')}${I('satuan','text','width:80px')}${I('harga','number','width:110px')}<td id='fejml'>${fmt((+f.qty||0)*(+f.harga||0))}</td>${I('toko','text','min-width:110px')}<td style='white-space:nowrap'><button class='ic' data-fa='sv' title='Simpan' style='color:#16a34a;font-weight:800'>✓</button><button class='ic' data-fa='cx' title='Batal'>✕</button></td></tr>`}return `<tr><td>${dmy(r.tgl)}</td><td>${esc(r.material)}</td><td>${esc(r.qty)}</td><td>${esc(r.satuan)}</td><td>${fmt(r.harga)}</td><td>${fmt((+r.qty||0)*(+r.harga||0))}</td><td>${esc(r.toko)}</td><td style='white-space:nowrap'>${r._ra?`<span style='color:var(--mu);font-size:11px'>dari RAP Awal</span>`:`<button class='ic' data-fa='e' data-gi='${gi}' title='Edit' style='color:var(--ac)'>${ico('edit')}</button><button class='ic d' data-fa='d' data-gi='${gi}' title='Hapus' style='color:var(--rd)'>${ico('del')}</button>`}</td></tr>`}).join(''):`<tr><td colspan='8' class='em'>${q?'Data tidak ditemukan':'Belum ada data'}</td></tr>`}<tr><td colspan='5' style='text-align:right;font-weight:700'>JUMLAH ${t}</td><td style='font-weight:700'>${fmt(sumQ(A))}</td><td></td><td></td></tr></table></div>`};
+const t=finTot(ff),p=S.projects.find(x=>x.nama===ff)||{},bg=+p.budget||0,mg=bg-t.total,row=(l,v,b,cl)=>`<div style='display:flex;justify-content:space-between;gap:20px;padding:8px 0;${b?'font-weight:800;font-size:16px;':'border-bottom:1px solid var(--bd);'}'><span>${l}</span><span class='${cl||''}' ${b&&!cl?"style='color:var(--ac)'":''}>${fmt(v)}</span></div>`;
+return SEC.map(sec).join('')+`<div class='box' style='max-width:440px;margin-left:auto'>${row('JUMLAH MATERIAL',t.mat)}${row('JUMLAH JASA',t.jasa)}${row('JUMLAH OPERASIONAL',t.oper)}${row('TOTAL RAP FINAL',t.total,1)}<div style='height:10px'></div>${row('Nominal Project',bg)}${row('MARGIN SISA',mg,1,mg<0?'neg':'pos')}</div>`}
+function finDetail(){const p=S.projects.find(x=>x.nama===ff)||{};
+return `<div><button data-fa='bk' title='Kembali'>←</button></div>
+<div style='display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:16px 0 12px'><h1 style='margin:0'>RAP FINAL : ${esc(ff)}</h1><button data-fa='pr' style='display:inline-flex;align-items:center;gap:6px'>${ico('printer')}Cetak</button></div>
+<div style='margin-bottom:6px'><input id='qs' data-q='finitem' placeholder='Cari nama barang, jasa, atau kegiatan...' style='max-width:300px' value="${qa(qs.finitem||'')}"></div><div id='tb'>${finItems()}</div>`}
+function printFin(){const p=S.projects.find(x=>x.nama===ff)||{},t=finTot(ff),bg=+p.budget||0,mg=bg-t.total;
+document.getElementById('pr').innerHTML=`<div style='font-family:Arial,Helvetica,sans-serif;color:#0f1e3d'>${pHead('RAP FINAL : '+esc(ff),p)}${SEC.map(([j,tt,nm,last])=>pTable(tt,nm,last,outBy(ff,j).slice().sort(psortT),r=>r.toko)).join('')}${psum([['JUMLAH MATERIAL',fmt(t.mat)],['JUMLAH JASA',fmt(t.jasa)],['JUMLAH OPERASIONAL',fmt(t.oper)],['TOTAL RAP FINAL',fmt(t.total),1],['Nominal Project',fmt(bg)],['MARGIN SISA',fmt(mg),1,mg<0?'#dc2626':'#16a34a']])}</div>`;
+const ot=document.title;document.title=' ';window.print();document.title=ot}
+mn.addEventListener('click',e=>{if(cur!=='rap')return;const b=e.target.closest('[data-fa]');if(!b)return;const a=b.dataset.fa;
+if(a==='o'){const p=S.projects[+b.dataset.i];if(!p)return;ff=p.nama;qs.finitem='';fre=null}
+else if(a==='bk'){ff=null;fre=null}
+else if(a==='e'){const gi=+b.dataset.gi;if(!S.output[gi])return;fre={i:gi,f:{...S.output[gi]}}}
+else if(a==='cx')fre=null
+else if(a==='sv'&&fre){const x=fre.f;if(!(x.material||'').trim()||!(+x.qty>0)){alert('Isi nama dan Qty dulu');return}S.output[fre.i]={...S.output[fre.i],...x};fre=null;save()}
+else if(a==='d'){const gi=+b.dataset.gi;if(!(gi>=0&&S.output[gi]))return;if(!confirm('Hapus data ini? Stok barang ikut kembali.'))return;S.output.splice(gi,1);fre=null;save()}
+else if(a==='pr'&&ff){printFin();return}
+else return;
+render()});
+let fre=null;
+mn.addEventListener("input",e=>{const k=e.target.dataset.fe;if(!k||!fre)return;fre.f[k]=e.target.value;const j=document.getElementById("fejml");if(j)j.textContent=fmt((+fre.f.qty||0)*(+fre.f.harga||0))});
