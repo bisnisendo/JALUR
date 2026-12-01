@@ -1,110 +1,105 @@
-# JALUR – Produksi Manufactur
+[README.md](https://github.com/user-attachments/files/35685155/README.md)
+# JALUR - Produksi Manufactur
 
-Aplikasi web untuk manajemen stok, project, RAP, belanja, dokumen (SOP, QC, Surat Jalan, Pengambilan Barang), dan investasi.
-Front-end statis (HTML/CSS/JS) yang di-host di **Vercel**, dengan login **Admin / Staff** dan penyimpanan data di **Google Apps Script (Google Drive)**.
+Aplikasi web untuk manajemen stok, project, RAP, belanja, timeline, absensi, dokumen (SOP, Form QC, Surat Jalan, Pengambilan Barang), dan investasi.
 
-## Struktur proyek
+- **Front-end:** HTML/CSS/JavaScript statis, di-host di **Vercel** (otomatis terbit dari GitHub).
+- **Backend:** **Supabase** (login, penyimpanan data, dan penyimpanan file/foto).
+- **Peran:** `admin` (bisa mengubah data) dan `staff` (hanya melihat dan mencetak).
+
+## Struktur folder
 
 ```
-jalur-crm/
-├── index.html        Halaman utama + layar login
-├── diagnosa.html     Halaman cek berkas, konfigurasi, dan koneksi server
-├── css/style.css     Seluruh tampilan
-├── js/
-│   ├── config.js     ← ISI GAS_URL DI SINI
-│   ├── app.js        Logika aplikasi
-│   └── auth.js       Login admin/staff + sinkron ke server
-├── img/logo.jpg      Logo
-├── gas/              Kode Google Apps Script (BUKAN untuk di-host di Vercel)
-│   ├── Code.gs       Endpoint data (muat/simpan) + backup harian
-│   ├── Auth.gs       Akses masuk admin & staff (terpisah)
-│   └── appsscript.json
-├── vercel.json
-└── README.md
+JALUR/
+├─ index.html              Halaman utama + layar login + urutan pemuatan script
+├─ absen.html              Halaman absen HP (tanpa login, lewat fungsi Supabase)
+├─ diagnosa.html           Cek berkas, konfigurasi, dan koneksi ke server
+├─ vercel.json             Pengaturan Vercel
+├─ css/style.css           Seluruh tampilan
+├─ img/                    Logo dan ikon
+├─ supabase/               Skrip SQL untuk menyiapkan database
+│   ├─ setup.sql           Tabel data, profil/peran, keamanan (jalankan pertama)
+│   ├─ absen.sql           Fungsi absen HP
+│   └─ foto-material.sql   Penyimpanan foto material
+└─ js/
+    ├─ config.js           URL dan kunci Supabase (kunci publishable saja)
+    ├─ supabase.js         Membuat koneksi: window.db
+    ├─ vendor/supabase.js  Library supabase-js (salinan lokal, cadangan CDN ada di index.html)
+    ├─ app.js              INTI: ikon, daftar menu, data (S), fungsi bantu, nav/render/go, CRUD umum
+    ├─ menu/               SATU FILE PER MENU (lihat tabel di bawah)
+    ├─ mulai.js            Membuka halaman pertama. Harus dimuat paling akhir
+    ├─ auth.js             Login, peran admin/staff, simpan dan muat data dari Supabase
+    ├─ penawaran.js        Unggah PDF penawaran di Daftar Project
+    ├─ foto-material.js    Foto material (menu Material dan cetak Belanja)
+    └─ _arsip/             Kode versi lama, tidak dimuat (cadangan saja)
 ```
 
-## 1. Setup Google Apps Script (sekali saja)
+## Isi folder `js/menu/`
 
-1. Buat **Google Sheet** baru, mis. `JALUR Database`.
-2. Menu **Extensions ▸ Apps Script**. (Harus dari sini agar script terhubung ke sheet.)
-3. Buat dua file dan tempel isinya: `Code.gs` ← isi `gas/Code.gs`, `Auth.gs` ← isi `gas/Auth.gs`.
-   (Opsional: tampilkan manifest lewat **Project Settings ▸ Show "appsscript.json"** lalu samakan dengan `gas/appsscript.json`.)
-4. Pilih fungsi **`setupUsers`** lalu **Run**. Izinkan akses Google yang diminta.
-   Buka **Execution log**: akan tertulis username dan **password acak** untuk `admin` dan `staff`. **Catat**, lalu ganti (langkah 7).
-5. **Deploy ▸ New deployment ▸ Web app**:
-   - *Execute as*: **Me**
-   - *Who has access*: **Anyone**
-   - Klik Deploy, salin **Web app URL** (berakhiran `/exec`).
-6. Tempel URL itu ke `js/config.js` pada `GAS_URL`.
-7. Ganti password / tambah pengguna di sheet **Users**: isi kolom **D (password_baru)** minimal 8 karakter, lalu menu **JALUR ▸ Terapkan password baru**.
-   Nonaktifkan pengguna dengan mengubah kolom **F** menjadi `FALSE`.
-
-> Setiap kali **mengubah kode** `.gs`, buat deployment baru: **Deploy ▸ Manage deployments ▸ Edit ▸ New version ▸ Deploy**. URL tetap sama.
-
-## 2. Upload ke GitHub & Vercel
-
-```bash
-git init
-git add .
-git commit -m "JALUR pertama"
-git branch -M main
-git remote add origin https://github.com/USERNAME/NAMA-REPO.git
-git push -u origin main
-```
-
-Di Vercel: **Add New ▸ Project ▸ Import** repo tersebut → *Framework Preset*: **Other** → Deploy. Tidak perlu build command.
-Folder `gas/` ikut ter-upload tetapi tidak dipakai browser; aman (tidak berisi password).
-
-Buka `https://domain-anda.vercel.app/diagnosa` untuk memastikan semua hijau.
-
-## 3. Hak akses
-
-| | Admin | Staff |
-|---|---|---|
-| Dashboard, Data Stok | ✅ lihat & ubah | 👁️ hanya lihat |
-| Data Project: Absensi Harian, Timeline, Daftar Project, RAP Awal, RAP Final, Belanja | ✅ lihat & ubah | 👁️ hanya lihat |
-| Data Master: Material, Jasa, Oprasional | ✅ lihat & ubah | 👁️ hanya lihat |
-| SOP, Form QC | ✅ lihat & ubah | 👁️ hanya lihat |
-| Input Barang, Output Barang, Form Pengambilan Barang, Surat Jalan, Investasi | ✅ | ❌ (menu tidak tampil, tetapi angkanya ikut terlihat di Dashboard) |
-
-Staff dibatasi di **dua lapis**:
-1. **Tampilan** (`js/auth.js`): form, tombol tambah/edit/hapus disembunyikan, isian dikunci, dan klik yang mengubah data diblokir. Tombol **Cetak**, tombol kembali (←), membuka folder, dan kolom pencarian tetap bisa dipakai.
-2. **Server** (`gas/Code.gs`): perubahan dari staff **ditolak** (`STAFF_WRITE` kosong) dan staff menerima semua data (transparan) agar Dashboard, RAP Awal, RAP Final, dan Belanja tampil lengkap. Untuk menyembunyikan data tertentu, isi `STAFF_HIDDEN` di `Code.gs`.
-
-Daftar menu staff diatur di `STAFF_MENU` (`js/auth.js`); aturan data di bagian atas `Code.gs`.
-
-## 4. Cara kerja data
-
-- Setelah login, data dimuat dari server; setiap perubahan **disimpan otomatis** ±2,5 detik kemudian.
-- Data tersimpan di Google Drive pemilik script: `jalur-crm-data.json`, plus **backup harian** (`jalur-crm-backup-YYYYMMDD.json`, 10 terakhir).
-- **Login pertama admin** saat server masih kosong: aplikasi menanyakan apakah data di browser itu diunggah ke server, atau mulai kosong.
-- Tombol **Keluar** menyimpan dulu perubahan, lalu menghapus cache data di perangkat.
-- Sesi login berlaku 6 jam, lalu perlu masuk lagi.
-
-## 5. Keamanan & batasan (penting)
-
-- Password hanya disimpan sebagai hash SHA-256 + garam rahasia di Script Properties. Login dikunci 10 menit setelah 5 kali gagal.
-- Gunakan **HTTPS** (Vercel otomatis). URL Web App GAS bersifat publik; yang melindungi data adalah login + token sesi.
-- Jika dua orang menyimpan bersamaan, berlaku **yang terakhir menyimpan menang** untuk kunci data yang sama. Hindari dua admin mengedit data yang sama di saat yang sama.
-- Satu file JSON cocok untuk skala usaha kecil-menengah (batas server 20 MB). Bila data membesar, pertimbangkan database sungguhan.
-- `LOCAL_MODE: true` pada `config.js` **mematikan login** — hanya untuk uji coba di komputer sendiri, jangan di-deploy.
-
-## 6. Pemecahan masalah
-
-Buka **`/diagnosa`** (juga ada tautan di layar login). Masalah umum:
-
-| Gejala | Penyebab / solusi |
+| File | Menu di aplikasi |
 |---|---|
-| "Server belum disetel" | `GAS_URL` di `js/config.js` masih kosong |
-| "Tidak terhubung" | Web App belum di-deploy dengan akses **Anyone**, atau URL bukan `/exec` |
-| "Belum ada pengguna" | Jalankan `setupUsers` di editor Apps Script |
-| "Sheet Users tidak bisa dibaca" | Script dibuat dari menu Extensions pada Google Sheet? Bila berdiri sendiri, simpan ID sheet di Script Properties `SS_ID` |
-| Perubahan kode GAS tidak terasa | Buat **New version** pada deployment (lihat catatan di atas) |
-| Layar putih / error | Cek berkas di diagnosa; pastikan folder `css/`, `js/`, `img/` ikut ter-upload |
+| `dashboard.js` | Dashboard |
+| `input-barang.js` | Input Barang (mesin form stok, dipakai juga oleh Output Barang) |
+| `output-barang.js` | Output Barang (dan pendaftaran form Input/Output) |
+| `data-stok.js` | Data Stok |
+| `absensi.js` | Absensi Harian |
+| `timeline.js` | Timeline |
+| `daftar-project.js` | Daftar Project |
+| `rap-awal.js` | RAP Awal (termasuk Input Tambahan) |
+| `rap-final.js` | RAP Final |
+| `belanja.js` | Belanja (termasuk Material Tambahan) |
+| `material.js` | Material (mesin Data Master, dipakai juga oleh Jasa, Oprasional, Investasi) |
+| `jasa.js` | Jasa |
+| `oprasional.js` | Oprasional |
+| `sop.js` | SOP |
+| `qc.js` | Form QC |
+| `pengambilan-barang.js` | Form Pengambilan Barang |
+| `surat-jalan.js` | Surat Jalan |
+| `investasi.js` | Investasi |
 
-## Uji coba lokal
+## Urutan pemuatan script (di `index.html`)
 
-```bash
-npx serve .      # lalu buka http://localhost:3000
-```
-Tanpa server GAS, set sementara `LOCAL_MODE: true` di `js/config.js`.
+Semua file `js/` berbagi satu lingkup global, jadi **urutannya penting**:
+
+1. `config.js`, library supabase, `supabase.js`
+2. `app.js` (inti)
+3. File di `menu/`. Aturan urutan: `input-barang` sebelum `output-barang`, `timeline` sebelum `surat-jalan` dan `sop`, `material` sebelum `jasa`, `oprasional`, dan `investasi`
+4. `mulai.js`
+5. `auth.js`, `penawaran.js`, `foto-material.js`
+
+### Menambah menu baru
+
+1. Tambahkan menu di daftar `MENU` pada `js/app.js`.
+2. Buat file baru di `js/menu/` berisi fungsi tampilan dan pengatur klik/ketik untuk menu itu. Ikuti pola file menu yang sudah ada.
+3. Daftarkan di fungsi `render()` pada `js/app.js`.
+4. Tambahkan satu baris `<script>` untuk file itu di `index.html`, **sebelum** `js/mulai.js`.
+
+## Cara kerja data
+
+- Seluruh data aplikasi disimpan sebagai satu baris JSON di tabel `public.app_state` (kolom `data`, `id = 1`).
+- Admin: perubahan disimpan otomatis ke Supabase beberapa detik setelah diedit.
+- Staff: hanya bisa membaca dan mencetak. Kolom isian dan tombol ubah dikunci.
+- Peran disimpan di tabel `public.profiles`. Login memakai username, yang diubah menjadi `username@jalur.local` di Supabase.
+- File disimpan di Supabase Storage (bucket privat `penawaran` dan `material`), dibuka lewat tautan sementara.
+
+## Pemasangan dari awal
+
+1. **Supabase:** buat project, lalu buka SQL Editor dan jalankan berurutan `supabase/setup.sql`, `supabase/absen.sql`, dan `supabase/foto-material.sql`.
+2. **Pengguna:** tambahkan pengguna di Authentication → Users dengan email `username@jalur.local`, lalu isi peran (`admin` atau `staff`) di tabel `profiles`.
+3. **Konfigurasi:** isi `SUPABASE_URL` dan `SUPABASE_ANON_KEY` (kunci *publishable/anon* saja) di `js/config.js`. Jangan pernah menaruh kunci `service_role` di sini.
+4. **Library:** simpan file `supabase.js` dari `https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js` ke `js/vendor/supabase.js`.
+5. **Deploy:** hubungkan repo ini ke Vercel. Setiap commit ke `main` terbit otomatis. Setelah Vercel berstatus *Ready*, buka aplikasi dan tekan **Ctrl+Shift+R**.
+
+## Menambah staff atau pengguna baru
+
+1. Supabase → Authentication → Users → **Add user** dengan email `username@jalur.local` dan sandi.
+2. Tambahkan baris di tabel `profiles` dengan username yang sama dan peran `staff` atau `admin`.
+3. Masuk di aplikasi hanya dengan **username** (tanpa `@jalur.local`).
+
+## Kalau ada masalah
+
+- **Layar putih atau tidak bisa login:** buka `diagnosa.html` dan lihat bagian yang gagal. Di aplikasi, tekan F12 lalu buka tab Console dan Network.
+- **Perubahan tidak muncul setelah deploy:** tunggu Vercel berstatus Ready, lalu tekan Ctrl+Shift+R.
+- **Error `404` untuk file di `js/menu/`:** ada file menu yang belum terunggah ke GitHub.
+- **Absen HP tidak jalan:** pastikan `supabase/absen.sql` sudah dijalankan.
+- **Foto material tidak muncul:** pastikan `supabase/foto-material.sql` sudah dijalankan.
