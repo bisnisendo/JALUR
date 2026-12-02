@@ -11,13 +11,13 @@ req:"M3 13l3-8h12l3 8v6H3z M3 13h5l1 2h6l1-2h5",sj:"M2 6h12v10H2z M14 10h4l3 3v3
 inv:"M3 17l6-6 4 4 8-8 M15 7h6v6",printer:"M6 9V3h12v6 M6 18H4a1 1 0 01-1-1v-6a2 2 0 012-2h14a2 2 0 012 2v6a1 1 0 01-1 1h-2 M6 14h12v7H6z",edit:"M4 20h4L19 9l-4-4L4 16z",del:"M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13",user:"M12 12a4 4 0 100-8 4 4 0 000 8z M4 21c0-4 4-6 8-6s8 2 8 6",
 cash:"M3 6h18v12H3z M12 9a3 3 0 100 6 3 3 0 000-6z",trend:"M3 17l6-6 4 4 8-8 M15 7h6v6",tool:"M14 6a4 4 0 0 0 5 5l-9 9-3-3 9-9z"};
 const ico=(k)=>`<svg class="i" viewBox="0 0 24 24"><path d="${P[k]}"/></svg>`;
-const COL={dashboard:"#2563eb",input:"#16a34a",output:"#ea580c",stok:"#7c3aed",absensi:"#0891b2",timeline:"#db2777",projects:"#3b82f6",rapawal:"#ca8a04",rap:"#dc2626",belanja:"#f97316",material:"#0d9488",jasa:"#8b5cf6",oper:"#64748b",sop:"#06b6d4",qc:"#22c55e",req:"#eab308",sj:"#2563eb",investasi:"#d97706"};
+const COL={dashboard:"#2563eb",input:"#16a34a",output:"#ea580c",stok:"#7c3aed",absensi:"#0891b2",timeline:"#db2777",projects:"#3b82f6",rapawal:"#ca8a04",rap:"#dc2626",belanja:"#f97316",material:"#0d9488",jasa:"#8b5cf6",oper:"#64748b",sop:"#06b6d4",qc:"#22c55e",req:"#eab308",sj:"#2563eb",investasi:"#d97706",data:"#0ea5e9"};
 const EMO={dashboard:"📊",in:"📥",out:"📤",stok:"📦",absensi:"👷",timeline:"📅",daftar:"🗂️",rap:"🧾",belanja:"🛒",master:"🪵",jasa:"🔧",oper:"⚙️",dok:"📄",sop:"📘",qc:"✅",req:"📝",sj:"🚚",inv:"📈",user:"👤",cash:"💵",trend:"📈",tool:"🛠️",project:"📁"};
 const tile=(k,id,c)=>{c=c||COL[id]||"#2563eb";if(EMO[k])return`<span class="t em">${EMO[k]}</span>`;return`<span class="t" style="background:linear-gradient(135deg,${c},${c}bb)">${ico(k)}</span>`};
 const MENU=[["DASHBOARD",[["dashboard","Dashboard","dashboard"]]],
 ["MANAJEMEN STOK",[["input","Input Barang","in"],["output","Output Barang","out"],["stok","Data Stok","stok"]]],
 ["DATA PROJECT",[["absensi","Absensi Harian","absensi"],["timeline","Timeline","timeline"],["projects","Daftar Project","daftar"],["rapawal","RAP Awal","rap"],["rap","RAP Final","rap"],["belanja","Belanja","belanja"]]],
-["DATA MASTER",[["material","Material","master"],["jasa","Jasa","jasa"],["oper","Oprasional","oper"]]],
+["DATA MASTER",[["material","Material","master"],["jasa","Jasa","jasa"],["oper","Oprasional","oper"],["data","Data","user"]]],
 ["DOKUMEN",[["sop","SOP","sop"],["qc","Form QC","qc"],["pengambilan","Form Pengambilan Barang","req"],["sj","Surat Jalan","sj"]]],
 ["INVESTASI",[["investasi","Investasi","inv"]]]];
 const SEED={projects:[{nama:"Budi Santoso",budget:50000000,tahap:"Produksi/Instalasi"},{nama:"Rina Kitchen",budget:80000000,tahap:"Pra-Produksi"},{nama:"Hotel Melati",budget:120000000,tahap:"Produksi/Instalasi"}],
@@ -59,7 +59,7 @@ const D=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)},add=
 let am=today().slice(0,7),brush=1,jt='harian',ed=null,et=-1,nsc=true,sw=-1,span=420,qs={},af=null,tb=0,addG=null,tls='',tspan=200,rf=null,rei=-1,addR=false;
 const BL=['JAN','FEB','MAR','APR','MEI','JUN','JUL','AGU','SEP','OKT','NOV','DES'],ST={1:'Masuk',2:'Tidak masuk',3:'Cuti'},SY={1:'✓',2:'✗',3:'C'};
 const wk=n=>[[1,6],[7,13],[14,20],[21,27],[28,n]],dmy=d=>(d||'').split('-').reverse().join('/'),esc=s=>String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-function render(){nav();let h;if(cur==="dashboard")h=dash();else if(cur==="stok")h=stok();else if(cur==="absensi")h=absensi();else if(cur==="input"||cur==="output")h=stk(cur);else if(cur==="qc")h=qc();else if(cur==="timeline")h=timeline();else if(cur==="rapawal")h=rapawal();else if(cur==="rap")h=rapfinal();else if(cur==="belanja")h=belanja();else if(cur==="sj")h=sjPage();else if(cur==="pengambilan")h=pgPage();else if(cur==="sop")h=spPage();else if(MD[cur])h=matPage();else if(M[cur])h=crud(cur);
+function render(){nav();let h;if(cur==="dashboard")h=dash();else if(cur==="stok")h=stok();else if(cur==="absensi")h=absensi();else if(cur==="input"||cur==="output")h=stk(cur);else if(cur==="qc")h=qc();else if(cur==="timeline")h=timeline();else if(cur==="rapawal")h=rapawal();else if(cur==="rap")h=rapfinal();else if(cur==="belanja")h=belanja();else if(cur==="sj")h=sjPage();else if(cur==="pengambilan")h=pgPage();else if(cur==="sop")h=spPage();else if(cur==="data")h=dataPage();else if(MD[cur])h=matPage();else if(M[cur])h=crud(cur);
 else h=title(cur)+`<div class="box em">Menu ini akan dibahas di tahap berikutnya.</div>`;mn.innerHTML=h;{const r=document.getElementById('sr');if(r&&nsc){r.scrollLeft=+r.dataset.off;nsc=false}}}
 function go(id){cur=id;qf=null;qei=null;nsc=true;sw=-1;qs={};af=null;rf=null;rei=-1;ff=null;bf=null;addR=false;if(M[id])resetForm(id);render();sd.classList.remove("o")}
 sd.onclick=e=>{const n=e.target.closest(".nav");if(n)go(n.dataset.id)};
