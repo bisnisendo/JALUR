@@ -32,15 +32,17 @@ const fillMat=c=>{const m=S.material.find(x=>x.nama===c.material);if(m){c.satuan
 const stockFields=al=>[{k:"tgl",l:"Tanggal",t:"date"},{k:"alokasi",l:"Alokasi",t:"select",o:al,rr:1},
 {k:"customer",l:"Customer",t:"search",src:projNames,show:c=>c.alokasi==="Project"},
 {k:"material",l:"Barang Material",t:"search",src:matNames,on:fillMat,rr:1},{k:"qty",l:"Qty",t:"number"},
-{k:"satuan",l:"Satuan",t:"text"},{k:"harga",l:"Harga",t:"number",m:1},{k:"toko",l:"Toko",t:"text"}];
+{k:"satuan",l:"Satuan",t:"text"},{k:"harga",l:"Harga",t:"number",m:1},{k:"toko",l:"Toko",t:"text",ts:c=>!c.jenis||c.jenis==="Material",src:supNames}];
 const M={};
 let cur="dashboard",form={},ei=-1;
 const nav=()=>{sd.innerHTML='<div class="logo">'+'<img src="img/logo.jpg" alt="Logo" style="width:36px;height:36px;border-radius:10px;flex:none;display:block">'+'<div style="line-height:1.2"><div style="font-size:15px">JALUR</div><div style="font-size:10.5px;font-weight:400;letter-spacing:0;color:#8fa9e6;margin-top:2px">Produksi Manufactur</div></div></div>'+MENU.map(([g,it])=>`<div class="grp">${g}</div>`+it.map(([id,l,i])=>`<div class="nav ${id===cur?"on":""}" data-id="${id}">${tile(i,id)}${l}</div>`).join("")).join("")};
 const title=id=>{for(const[g,it]of MENU)for(const x of it)if(x[0]===id)return`<h1>${tile(x[2],id)}${x[1]}</h1>`;return""};
 function resetForm(id){const c={};M[id].f.forEach(f=>{c[f.k]=f.d?f.d():f.t==="date"?today():f.t==="select"?(typeof f.o==="function"?f.o({})[0]:f.o[0]):f.t==="number"?"":""});form=c;ei=-1}
+const supNames=()=>((S.dm&&S.dm.sup)||[]).map(r=>r.nama).filter(Boolean);
+const supOk=(v,jenis)=>{v=(v||"").trim();if(!v)return"";const L=supNames();if(!L.length)return"Data Suplayer masih kosong. Isi dulu di Master → Data → Data Suplayer.";return L.includes(v)?"":"Toko \""+v+"\" tidak ada di Data Suplayer. Pilih dari daftar, atau tambahkan dulu di Master → Data → Data Suplayer."};
 function fld(f){if(f.show&&!f.show(form))return"";const v=form[f.k]??"",LL=typeof f.l==="function"?f.l(form):f.l;
 if(f.t==="select")return`<label>${LL}<select data-k="${f.k}">${(typeof f.o==="function"?f.o(form):f.o).map(o=>`<option ${o===v?"selected":""}>${o}</option>`).join("")}</select></label>`;
-if(f.t==="search")return`<label>${LL}<input data-k="${f.k}" list="dl_${f.k}" value="${v}" placeholder="Ketik untuk cari..."><datalist id="dl_${f.k}">${f.src().map(x=>`<option value="${x}">`).join("")}</datalist></label>`;
+if(f.t==="search"||(f.ts&&f.ts(form)))return`<label>${LL}<input data-k="${f.k}" list="dl_${f.k}" value="${v}" autocomplete="off" placeholder="Ketik untuk cari..."><datalist id="dl_${f.k}">${f.src().map(x=>`<option value="${x}">`).join("")}</datalist></label>`;
 return`<label>${LL}<input data-k="${f.k}" type="${f.t}" value="${v}"></label>`}
 function crud(id){const m=M[id];return title(id)+`<div class="box"><div class="form" id="fm">${m.f.map(fld).join("")}<div><button id="sv">${ei<0?"Simpan":"Update"}</button> ${ei>=0?'<button class="g" id="cn">Batal</button>':""}</div></div></div>
 <div class="box tw"><table><tr>${m.f.filter(f=>!f.show||1).map(f=>`<th>${f.l}</th>`).join("")}<th></th></tr>${S[id].length?S[id].map((r,i)=>`<tr>${m.f.map(f=>`<td>${f.m?fmt(r[f.k]):(r[f.k]??"")}</td>`).join("")}<td>${m.pr?`<button class="ic" data-pr="${i}" title="Cetak">${ico("printer")}</button>`:""}<button class="ic" data-e="${i}" title="Edit">${ico("edit")}</button><button class="ic d" data-d="${i}" title="Hapus">${ico("del")}</button></td></tr>`).join(""):`<tr><td colspan="9" class="em">Belum ada data</td></tr>`}</table></div>`}
@@ -68,7 +70,7 @@ mn.addEventListener("input",e=>{const k=e.target.dataset.k;if(k)form[k]=e.target
 mn.addEventListener("change",e=>{const k=e.target.dataset.k;if(!k)return;const f=M[cur].f.find(x=>x.k===k);form[k]=e.target.value;if(f.on)f.on(form);if(f.rr)render()});
 mn.onclick=e=>{const b=e.target.closest("button");if(!b)return;const m=M[cur];
 if(b.dataset.pr!==undefined){printDoc(cur,+b.dataset.pr);return}
-if(b.id==="sv"){if(!form[m.f[0].k]&&!form.material){alert("Lengkapi data dulu");return}
+if(b.id==="sv"){if((cur==="input"||(cur==="output"&&(!form.jenis||form.jenis==="Material")))){const em=supOk(form.toko);if(em){alert(em);return}}if(!form[m.f[0].k]&&!form.material){alert("Lengkapi data dulu");return}
 if(cur==="output"){if(!form.jenis)form.jenis="Material";if(!["Material","Jasa","Operasional"].includes(form.jenis)){alert("Jenis Output harus Material, Jasa, atau Operasional");return}}if((cur==="input"||cur==="output")&&(!form.material||!form.qty)){alert("Barang material dan Qty wajib diisi");return}if(form.alokasi==="Project"&&!form.customer){alert("Pilih customer untuk alokasi Project");return}if(cur==="output"&&form.jenis==="Material"&&!M.output.f.find(x=>x.k==="material").src().includes(form.material)){alert("Barang material harus dari Input Barang sesuai alokasi/customer");return}if(cur==="output"&&form.jenis!=="Material"){if(form.alokasi!=="Project"){alert("Jasa dan Operasional hanya untuk alokasi Project");return}if(!M.output.f.find(x=>x.k==="material").src().includes(form.material)){alert("Nama jasa/kegiatan harus dari RAP Awal customer ini");return}}
 if(cur==="projects"){form.kode=(form.kode||"").trim();form.nama=(form.nama||"").trim();if(!form.kode||!form.nama||form.budget===""){alert("Kode ID, Nama Customer, dan Total Project wajib diisi");return}if(S.projects.some((p,i)=>i!==ei&&p.kode===form.kode)){alert("Kode ID sudah dipakai");return}if(S.projects.some((p,i)=>i!==ei&&p.nama===form.nama)){alert("Nama customer sudah ada");return}if(ei>=0&&S.projects[ei].nama!==form.nama)renameCust(S.projects[ei].nama,form.nama)}
 const r={...form};if(r.alokasi&&r.alokasi!=="Project")r.customer="";if(ei>=0)S[cur][ei]=r;else S[cur].push(r);save();resetForm(cur);render()}
