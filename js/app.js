@@ -63,7 +63,7 @@ const BL=['JAN','FEB','MAR','APR','MEI','JUN','JUL','AGU','SEP','OKT','NOV','DES
 const wk=n=>[[1,6],[7,13],[14,20],[21,27],[28,n]],dmy=d=>(d||'').split('-').reverse().join('/'),esc=s=>String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 function render(){nav();let h;if(cur==="dashboard")h=dash();else if(cur==="stok")h=stok();else if(cur==="absensi")h=absensi();else if(cur==="input"||cur==="output")h=stk(cur);else if(cur==="qc")h=qc();else if(cur==="timeline")h=timeline();else if(cur==="rapawal")h=rapawal();else if(cur==="rap")h=rapfinal();else if(cur==="belanja")h=belanja();else if(cur==="sj")h=sjPage();else if(cur==="pengambilan")h=pgPage();else if(cur==="sop")h=spPage();else if(cur==="data")h=dataPage();else if(cur==="projects")h=pjPage();else if(MD[cur])h=matPage();else if(M[cur])h=crud(cur);
 else h=title(cur)+`<div class="box em">Menu ini akan dibahas di tahap berikutnya.</div>`;mn.innerHTML=h;{const r=document.getElementById('sr');if(r&&nsc){r.scrollLeft=+r.dataset.off;nsc=false}}}
-function go(id){cur=id;pjOpen=false;qf=null;qei=null;nsc=true;sw=-1;qs={};af=null;rf=null;rei=-1;ff=null;bf=null;addR=false;if(M[id])resetForm(id);render();sd.classList.remove("o")}
+function go(id){cur=id;pjOpen=false;abOpen=false;qf=null;qei=null;nsc=true;sw=-1;qs={};af=null;rf=null;rei=-1;ff=null;bf=null;addR=false;if(M[id])resetForm(id);render();sd.classList.remove("o")}
 sd.onclick=e=>{const n=e.target.closest(".nav");if(n)go(n.dataset.id)};
 mb.onclick=()=>sd.classList.toggle("o");
 mn.addEventListener("input",e=>{const k=e.target.dataset.k;if(k)form[k]=e.target.type==="number"?e.target.value:e.target.value});
