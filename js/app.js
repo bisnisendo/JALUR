@@ -36,7 +36,7 @@ const stockFields=al=>[{k:"tgl",l:"Tanggal",t:"date"},{k:"alokasi",l:"Alokasi",t
 const M={};
 let cur="dashboard",form={},ei=-1;
 const nav=()=>{sd.innerHTML='<div class="logo">'+'<img src="img/logo.jpg" alt="Logo" style="width:36px;height:36px;border-radius:10px;flex:none;display:block">'+'<div style="line-height:1.2"><div style="font-size:15px">JALUR</div><div style="font-size:10.5px;font-weight:400;letter-spacing:0;color:#8fa9e6;margin-top:2px">Produksi Manufactur</div></div></div>'+MENU.map(([g,it])=>`<div class="grp">${g}</div>`+it.map(([id,l,i])=>`<div class="nav ${id===cur?"on":""}" data-id="${id}">${tile(i,id)}${l.toUpperCase()}</div>`).join("")).join("")};
-const title=id=>{for(const[g,it]of MENU)for(const x of it)if(x[0]===id)return`<h1>${tile(x[2],id)}${x[1]}</h1>`;return""};
+const title=id=>{for(const[g,it]of MENU)for(const x of it)if(x[0]===id)return`<h1>${tile(x[2],id)}${x[1].toUpperCase()}</h1>`;return""};
 function resetForm(id){const c={};M[id].f.forEach(f=>{c[f.k]=f.d?f.d():f.t==="date"?today():f.t==="select"?(typeof f.o==="function"?f.o({})[0]:f.o[0]):f.t==="number"?"":""});form=c;ei=-1}
 const supNames=()=>((S.dm&&S.dm.sup)||[]).map(r=>r.nama).filter(Boolean);
 const supOk=(v,jenis)=>{v=(v||"").trim();if(!v)return"";const L=supNames();if(!L.length)return"Data Suplayer masih kosong. Isi dulu di Master → Data → Data Suplayer.";return L.includes(v)?"":"Toko \""+v+"\" tidak ada di Data Suplayer. Pilih dari daftar, atau tambahkan dulu di Master → Data → Data Suplayer."};
