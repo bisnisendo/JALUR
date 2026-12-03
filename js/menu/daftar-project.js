@@ -18,7 +18,7 @@ let pjSnap="";
 mn.addEventListener("click",e=>{if(cur!=="projects")return;const t=e.target;if(!t||!t.closest)return;
 const b=t.closest("[data-pj]");
 if(b){const a=b.dataset.pj;if(a==="new"){pjOpen=true;resetForm("projects");render();return}
-if(a==="v"){pjLihat(+b.dataset.i);return}
+if(a==="v"){const i=+b.dataset.i,eb=document.body.classList.contains("ro")?null:document.querySelector(`[data-e="${i}"]`);if(eb)eb.click();else pjLihat(i);return}
 if(a==="x"){const c=document.getElementById("cn");if(c)c.click();return}
 if(a==="bg"&&t===b){const c=document.getElementById("cn");if(c)c.click();return}}
 if(t.closest("#cn")){pjOpen=false;return}
