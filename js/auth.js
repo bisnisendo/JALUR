@@ -97,7 +97,7 @@
       var t = e.target; if (!t || !t.closest) return;
       var bt = t.closest("button");
       if (bt && /Cetak|←/.test(bt.textContent)) return;
-      if (t.closest('[data-ra="o"],[data-fa="o"],[data-ba="o"],[data-sp="o"],[data-tl="tg"]')) return;
+      if (t.closest('[data-ra="o"],[data-fa="o"],[data-ba="o"],[data-sp="o"],[data-tl="tg"],[data-tl="tab"]')) return;
       var stop = e.type === "click" ? !!(bt || t.closest(ACT)) : !!t.closest('[data-tl="c"],[data-tl="cx"],[data-a="c"]');
       if (stop) { e.stopImmediatePropagation(); e.preventDefault(); }
     }
