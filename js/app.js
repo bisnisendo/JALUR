@@ -12,7 +12,7 @@ inv:"M3 17l6-6 4 4 8-8 M15 7h6v6",printer:"M6 9V3h12v6 M6 18H4a1 1 0 01-1-1v-6a2
 cash:"M3 6h18v12H3z M12 9a3 3 0 100 6 3 3 0 000-6z",trend:"M3 17l6-6 4 4 8-8 M15 7h6v6",tool:"M14 6a4 4 0 0 0 5 5l-9 9-3-3 9-9z"};
 const ico=(k)=>`<svg class="i" viewBox="0 0 24 24"><path d="${P[k]}"/></svg>`;
 const COL={dashboard:"#2563eb",input:"#16a34a",output:"#ea580c",stok:"#7c3aed",absensi:"#0891b2",timeline:"#db2777",projects:"#3b82f6",rapawal:"#ca8a04",rap:"#dc2626",belanja:"#f97316",material:"#0d9488",jasa:"#8b5cf6",oper:"#64748b",sop:"#06b6d4",qc:"#22c55e",req:"#eab308",sj:"#2563eb",investasi:"#d97706",data:"#0ea5e9"};
-const EMO={dashboard:"📊",in:"📥",out:"📤",stok:"📦",absensi:"👷",timeline:"📅",daftar:"🗂️",rap:"🧾",belanja:"🛒",master:"🪵",jasa:"🔧",oper:"⚙️",dok:"📄",sop:"📘",qc:"✅",req:"📝",sj:"🚚",inv:"📈",user:"👤",cash:"💵",trend:"📈",tool:"🛠️",project:"📁"};
+const EMO={dashboard:"📊",in:"📥",out:"📤",stok:"📦",absensi:"👷",timeline:"📅",daftar:"🗂️",rap:"🧾",belanja:"🛒",master:"🪵",jasa:"🔧",oper:"⚙️",dok:"📄",sop:"📘",qc:"✅",req:"📝",sj:"🚚",inv:"📈",user:"👷",cash:"💵",trend:"📈",tool:"🛠️",project:"📁"};
 const tile=(k,id,c)=>{c=c||COL[id]||"#2563eb";if(EMO[k])return`<span class="t em">${EMO[k]}</span>`;return`<span class="t" style="background:linear-gradient(135deg,${c},${c}bb)">${ico(k)}</span>`};
 const MENU=[["DASHBOARD",[["dashboard","Dashboard","dashboard"]]],
 ["MANAJEMEN STOK",[["input","Input Barang","in"],["output","Output Barang","out"],["stok","Data Stok","stok"]]],
@@ -35,7 +35,7 @@ const stockFields=al=>[{k:"tgl",l:"Tanggal",t:"date"},{k:"alokasi",l:"Alokasi",t
 {k:"satuan",l:"Satuan",t:"text"},{k:"harga",l:"Harga",t:"number",m:1},{k:"toko",l:"Toko",t:"text",ts:c=>!c.jenis||c.jenis==="Material",src:supNames}];
 const M={};
 let cur="dashboard",form={},ei=-1;
-const nav=()=>{sd.innerHTML='<div class="logo">'+'<img src="img/logo.jpg" alt="Logo" style="width:36px;height:36px;border-radius:10px;flex:none;display:block">'+'<div style="line-height:1.2"><div style="font-size:15px">JALUR</div><div style="font-size:10.5px;font-weight:400;letter-spacing:0;color:#8fa9e6;margin-top:2px">Produksi Manufactur</div></div></div>'+MENU.map(([g,it])=>`<div class="grp">${g}</div>`+it.map(([id,l,i])=>`<div class="nav ${id===cur?"on":""}" data-id="${id}">${tile(i,id)}${l}</div>`).join("")).join("")};
+const nav=()=>{sd.innerHTML='<div class="logo">'+'<img src="img/logo.jpg" alt="Logo" style="width:36px;height:36px;border-radius:10px;flex:none;display:block">'+'<div style="line-height:1.2"><div style="font-size:15px">JALUR</div><div style="font-size:10.5px;font-weight:400;letter-spacing:0;color:#8fa9e6;margin-top:2px">Produksi Manufactur</div></div></div>'+MENU.map(([g,it])=>`<div class="grp">${g}</div>`+it.map(([id,l,i])=>`<div class="nav ${id===cur?"on":""}" data-id="${id}">${tile(i,id)}${l.toUpperCase()}</div>`).join("")).join("")};
 const title=id=>{for(const[g,it]of MENU)for(const x of it)if(x[0]===id)return`<h1>${tile(x[2],id)}${x[1]}</h1>`;return""};
 function resetForm(id){const c={};M[id].f.forEach(f=>{c[f.k]=f.d?f.d():f.t==="date"?today():f.t==="select"?(typeof f.o==="function"?f.o({})[0]:f.o[0]):f.t==="number"?"":""});form=c;ei=-1}
 const supNames=()=>((S.dm&&S.dm.sup)||[]).map(r=>r.nama).filter(Boolean);
