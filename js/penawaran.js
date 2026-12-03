@@ -132,7 +132,7 @@
       var bud = fm.querySelector('input[data-k="budget"]'), lab = bud && bud.closest("label");
       if (lab) {
         var n = document.createElement("label"); n.className = "pdf-fld";
-        n.innerHTML = 'Penawaran (PDF)<input type="file" accept="application/pdf,.pdf" data-pdfin' + (ON ? "" : " disabled") + '>' +
+        n.innerHTML = 'PENAWARAN (PDF)<input type="file" accept="application/pdf,.pdf" data-pdfin' + (ON ? "" : " disabled") + '>' +
           '<small class="pdf-info" style="color:var(--mu);font-size:11px">' + fieldInfo() + '</small>';
         lab.insertAdjacentElement("afterend", n);
       }
@@ -141,9 +141,9 @@
     if (tb && !tb.classList.contains("pdf-done")) {
       tb.classList.add("pdf-done");
       var hr = tb.rows[0], at = -1;
-      for (var c = 0; c < hr.cells.length; c++) if (/^Total Project/.test(hr.cells[c].textContent.trim())) { at = c; break; }
+      for (var c = 0; c < hr.cells.length; c++) if (/^TOTAL PROJECT/i.test(hr.cells[c].textContent.trim())) { at = c; break; }
       if (at < 0) return;
-      var th = document.createElement("th"); th.textContent = "Penawaran (PDF)"; hr.cells[at].insertAdjacentElement("afterend", th);
+      var th = document.createElement("th"); th.textContent = "PENAWARAN (PDF)"; hr.cells[at].insertAdjacentElement("afterend", th);
       for (var i = 1; i < tb.rows.length; i++) {
         var row = tb.rows[i];
         if (row.cells.length <= at || row.cells[0].classList.contains("em")) continue;
@@ -199,6 +199,7 @@
       if (!kd || !nm || form.budget === "" || form.budget == null) { alert("Kode ID, Nama Customer, dan Total Project wajib diisi"); return; }
       if (S.projects.some(function (p, j) { return j !== ei && p.kode === kd; })) { alert("Kode ID sudah dipakai"); return; }
       if (S.projects.some(function (p, j) { return j !== ei && p.nama === nm; })) { alert("Nama customer sudah ada"); return; }
+      if (typeof pjCheck === "function") { var pm = pjCheck(); if (pm) { alert(pm); return; } }
       var old = (ei >= 0 && S.projects[ei] && S.projects[ei].pdf) || null;
       sv.disabled = true; var si = mn.querySelector(".pdf-info"); if (si) si.textContent = "Mengunggah PDF…";
       upload(pending).then(function (meta) {
