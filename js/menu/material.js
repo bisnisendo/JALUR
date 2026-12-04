@@ -6,7 +6,7 @@ S.pengajuan=S.pengajuan||[];
 const mkey=()=>cur==="sop"&&spf===PGJ?"pengajuan":cur;
 const MD={material:{n:"Material",p:"MAT",t:"DATA MASTER MATERIAL"},jasa:{n:"Jasa",p:"JSA",t:"DATA MASTER JASA"},oper:{n:"Oprasional",p:"OPR",t:"DATA MASTER OPRASIONAL"},investasi:{n:"Investasi",p:"INV",t:"DATA INVESTASI",x:{l:"Keterangan",o:["Hidup","Rusak","Service"]}},pengajuan:{n:"Pengajuan",p:"PGJ",t:"FORM PENGAJUAN ALAT",x:{l:"Keterangan"}}};
 const KC={Hidup:"#16a34a",Rusak:"#dc2626",Service:"#d97706"};
-const KAT={material:[["BAHAN BAKU","BB"],["AKSESORIS","AKS"],["ELEKTRIKAL","ELK"],["LOOSE PRODUCT","LP"]],jasa:[["JASA BAKU","JB"],["AKSESORIS","JAK"],["ELEKTRIKAL","JEL"]]},KT={material:"BAHAN BAKU",jasa:"JASA BAKU"};
+const KAT={material:[["BAHAN BAKU","BB"],["AKSESORIS","AKS"],["ELEKTRIKAL","ELK"],["LOOSE PRODUCT","LP"]],jasa:[["JASA BAKU","JB"],["AKSESORIS","JAK"],["ELEKTRIKAL","JEL"]],oper:[["WORKSHOP","WS"],["PENGIRIMAN","PGR"],["INSTALASI","INS"]]},KT={material:"BAHAN BAKU",jasa:"JASA BAKU",oper:"WORKSHOP"};
 let matOpen=false;
 const kPre=(k,n)=>(KAT[k].find(x=>x[0]===n)||KAT[k][0])[1];
 const matNext=k=>{if(KAT[k]){const L=S[k].filter(r=>r.kat===KT[k]),mx=Math.max(L.length,...L.map(r=>+String(r.id||"").replace(/\D/g,"")||0));return kPre(k,KT[k])+"-"+String(mx+1).padStart(3,"0")}const mx=Math.max(0,...S[k].map(r=>+String(r.id||"").replace(/\D/g,"")||0));return MD[k].p+"-"+String(mx+1).padStart(3,"0")};
