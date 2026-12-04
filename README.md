@@ -1,4 +1,4 @@
-[README.md](https://github.com/user-attachments/files/35741538/README.md)
+[README.md](https://github.com/user-attachments/files/35847648/README.md)
 # JALUR - Produksi Manufactur
 
 Aplikasi web untuk manajemen stok, project, RAP, belanja, timeline, absensi, dokumen (SOP, Form QC, Surat Jalan, Pengambilan Barang), dan investasi.
@@ -21,7 +21,8 @@ JALUR/
 │   ├─ setup.sql           Tabel data, profil/peran, keamanan (jalankan pertama)
 │   ├─ absen.sql           Fungsi absen HP
 │   ├─ foto-material.sql   Penyimpanan foto material
-│   └─ data-master.sql     Penyimpanan foto KTP (menu Data), khusus admin
+│   ├─ data-master.sql     Penyimpanan foto KTP (menu Data), khusus admin
+│   └─ gambar-kerja.sql    Penyimpanan gambar kerja (Daftar Project)
 └─ js/
     ├─ config.js           URL dan kunci Supabase (kunci publishable saja)
     ├─ supabase.js         Membuat koneksi: window.db
@@ -31,6 +32,7 @@ JALUR/
     ├─ mulai.js            Membuka halaman pertama. Harus dimuat paling akhir
     ├─ auth.js             Login, peran admin/staff, simpan dan muat data dari Supabase
     ├─ penawaran.js        Unggah PDF penawaran di Daftar Project
+    ├─ gambar-kerja.js     Unggah, lihat, simpan, cetak gambar kerja (PDF/JPG/PNG/WEBP) di Daftar Project
     ├─ foto-material.js    Foto material (menu Material dan cetak Belanja)
     └─ _arsip/             Kode versi lama, tidak dimuat (cadangan saja)
 ```
@@ -67,7 +69,7 @@ Semua file `js/` berbagi satu lingkup global, jadi **urutannya penting**:
 2. `app.js` (inti)
 3. File di `menu/`. Aturan urutan: `input-barang` sebelum `output-barang`, `timeline` sebelum `surat-jalan` dan `sop`, `material` sebelum `jasa`, `oprasional`, dan `investasi`
 4. `mulai.js`
-5. `auth.js`, `penawaran.js`, `foto-material.js`
+5. `auth.js`, `penawaran.js`, `gambar-kerja.js` (setelah `penawaran.js`), `foto-material.js`
 
 ### Menambah menu baru
 
@@ -86,7 +88,7 @@ Semua file `js/` berbagi satu lingkup global, jadi **urutannya penting**:
 
 ## Pemasangan dari awal
 
-1. **Supabase:** buat project, lalu buka SQL Editor dan jalankan berurutan `supabase/setup.sql`, `supabase/absen.sql`, `supabase/foto-material.sql`, dan `supabase/data-master.sql`.
+1. **Supabase:** buat project, lalu buka SQL Editor dan jalankan berurutan `supabase/setup.sql`, `supabase/absen.sql`, `supabase/foto-material.sql`, `supabase/data-master.sql`, dan `supabase/gambar-kerja.sql`.
 2. **Pengguna:** tambahkan pengguna di Authentication → Users dengan email `username@jalur.local`, lalu isi peran (`admin` atau `staff`) di tabel `profiles`.
 3. **Konfigurasi:** isi `SUPABASE_URL` dan `SUPABASE_ANON_KEY` (kunci *publishable/anon* saja) di `js/config.js`. Jangan pernah menaruh kunci `service_role` di sini.
 4. **Library:** simpan file `supabase.js` dari `https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js` ke `js/vendor/supabase.js`.
@@ -104,5 +106,6 @@ Semua file `js/` berbagi satu lingkup global, jadi **urutannya penting**:
 - **Perubahan tidak muncul setelah deploy:** tunggu Vercel berstatus Ready, lalu tekan Ctrl+Shift+R.
 - **Error `404` untuk file di `js/menu/`:** ada file menu yang belum terunggah ke GitHub.
 - **Absen HP tidak jalan:** pastikan `supabase/absen.sql` sudah dijalankan.
+- **Gambar kerja gagal diunggah:** pastikan `supabase/gambar-kerja.sql` sudah dijalankan dan Anda masuk sebagai admin.
 - **Foto KTP gagal diunggah:** pastikan `supabase/data-master.sql` sudah dijalankan dan Anda masuk sebagai admin.
 - **Foto material tidak muncul:** pastikan `supabase/foto-material.sql` sudah dijalankan.
