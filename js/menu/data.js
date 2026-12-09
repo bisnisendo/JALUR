@@ -1,9 +1,9 @@
 /* MENU: Data (di bagian DATA MASTER): tiga bagan sejajar, yaitu Data Suplayer, Data PIC, Data Tukang.
    Setiap data baru WAJIB melengkapi formulirnya dulu. PIC dan Tukang wajib sampai foto KTP.
-   Penyimpanan : S.dm = { sup:[], pic:[], tkg:[] } (ikut tersimpan otomatis ke Supabase seperti data lain).
+   Penyimpanan : S.dm = { sup:[], pic:[], tkg:[], vend:[] } (ikut tersimpan otomatis ke Supabase seperti data lain).
    Foto KTP : Supabase Storage, bucket privat "ktp" (jalankan supabase/data-master.sql). Hanya ADMIN yang bisa melihat/mengunggah.
    Staff : hanya melihat daftar; NIK disamarkan dan foto KTP tidak bisa dibuka. */
-S.dm=S.dm||{};["sup","pic","tkg"].forEach(k=>{S.dm[k]=S.dm[k]||[]});
+S.dm=S.dm||{};["sup","pic","tkg","vend"].forEach(k=>{S.dm[k]=S.dm[k]||[]});
 const DM_ORANG=[{h:"Data Diri",f:[["id","ID","text",1],["nama","Nama lengkap (sesuai KTP)","text",1],["nik","NIK (16 digit)","text",1],["tmpt","Tempat lahir","text",1],["lahir","Tanggal lahir","date",1],["jk","Jenis kelamin","select",1,["","Laki-laki","Perempuan"]],["kawin","Status perkawinan","select",1,["","Belum kawin","Kawin","Cerai"]],["hp","No. HP / WhatsApp","tel",1],["email","Email","email",0]]},
 {h:"Alamat",f:[["alamat","Alamat sesuai KTP","text",1],["kota","Kota / Kabupaten","text",1],["domisili","Alamat domisili (kosongkan bila sama dengan KTP)","text",0]]},
 {h:"Kontak Darurat",f:[["dnama","Nama kontak darurat","text",1],["dhub","Hubungan","text",1],["dhp","No. HP kontak darurat","tel",1]]}];
@@ -11,17 +11,20 @@ const DMC={
 sup:{n:"Suplayer",pre:"SUP",judul:"Data Suplayer",kol:["kategori","hp","kota"],ktp:0,sec:[{h:"Database Suplayer",f:[["id","ID Suplayer","text",1],["nama","Nama suplayer / perusahaan","text",1],["kategori","Jenis barang yang disuplai","text",1],["kontak","Nama kontak (sales)","text",1],["hp","No. HP / WhatsApp","tel",1],["email","Email","email",0],["alamat","Alamat lengkap","text",1],["kota","Kota","text",1],["npwp","NPWP","text",0],["bank","Bank","text",1],["norek","No. rekening","text",1],["anrek","Atas nama rekening","text",1],["termin","Termin pembayaran","select",0,["","Tunai","COD","7 hari","14 hari","30 hari","45 hari","60 hari"]],["catatan","Catatan","text",0]]}]},
 pic:{n:"PIC",pre:"PIC",judul:"Data PIC",kol:["keahlian","hp","kota"],ktp:0,tim:1,sec:[{h:"Tim PIC (nama diambil dari Data Tukang)",f:[["id","ID PIC","text",1],["kepala","Kepala PIC","text",1],["potong","Tukang potong","text",1],["rakit","Tukang rakit","text",1],["finishing","Tukang finishing","text",1]]}]},
 tkg:{n:"Tukang",pre:"TKG",judul:"Data Tukang",kol:["keahlian","hp","kota"],ktp:1,sec:[...DM_ORANG,{h:"Pekerjaan",f:[["keahlian","Keahlian / spesialis","text",1],["status","Status kerja","select",1,["","Tetap","Borongan","Harian"]],["tarif","Tarif harian (Rp)","number",0],["masuk","Tanggal bergabung","date",1],["bank","Bank","text",0],["norek","No. rekening","text",0],["anrek","Atas nama rekening","text",0]]}]}};
-let dmOpen={sup:false,pic:false,tkg:false},dmTab="sup",dmQ="",dmBusy=false,dmEi={sup:-1,pic:-1,tkg:-1},dmF={sup:{},pic:{},tkg:{}},dmPend={};
+DMC.vend={...DMC.tkg,n:"Vendor",pre:"VND",judul:"Data Vendor"};
+const DMK=["sup","pic","tkg","vend"];
+let dmOpen={sup:false,pic:false,tkg:false,vend:false},dmTab="sup",dmQ="",dmBusy=false,dmEi={sup:-1,pic:-1,tkg:-1,vend:-1},dmF={sup:{},pic:{},tkg:{},vend:{}},dmPend={};
 const dmRo=()=>document.body.classList.contains("ro"),dmOn=()=>!!window.db&&!(window.JALUR_CONFIG&&window.JALUR_CONFIG.LOCAL_MODE),
 dmFields=t=>DMC[t].sec.flatMap(s=>s.f),dmLabel=(t,k)=>{const x=dmFields(t).find(a=>a[0]===k);return x?x[1]:k},
+dmRenum=t=>{let ch=false;S.dm[t].forEach((r,i)=>{const id=DMC[t].pre+"-"+String(i+1).padStart(3,"0");if(r.id!==id){r.id=id;ch=true}});return ch},
 dmNext=t=>{const mx=Math.max(0,...S.dm[t].map(r=>+String(r.id||"").replace(/\D/g,"")||0));return DMC[t].pre+"-"+String(mx+1).padStart(3,"0")},
 dmNik=v=>dmRo()?String(v||"").replace(/^(\d{12})(\d{4})$/,"************$2"):(v||"");
 function dmKompres(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);const sc=Math.min(1,1400/Math.max(im.width,im.height)),w=Math.max(1,Math.round(im.width*sc)),h=Math.max(1,Math.round(im.height*sc)),c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);c.toBlob(b=>b?res(b):rej(new Error("Foto tidak bisa diproses")),"image/jpeg",.85)};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("File ini tidak bisa dibaca sebagai foto. Gunakan JPG atau PNG."))};im.src=u})}
 const tkNames=()=>S.dm.tkg.map(r=>r.nama).filter(Boolean),tkFind=n=>S.dm.tkg.find(x=>String(x.nama).trim().toLowerCase()===String(n||"").trim().toLowerCase()),PR=[["kepala","Kepala PIC"],["potong","Tukang potong"],["rakit","Tukang rakit"],["finishing","Tukang finishing"]];
 const dmBlobUrl=b=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b)});
-function dataPage(){const t=dmTab,C=DMC[t],f=dmF[t];if(!f.id&&dmEi[t]<0)f.id=dmNext(t);
-const tabs=["sup","pic","tkg"].map(k=>`<span class="dmt${k===t?" on":""}" data-dm="tab" data-t="${k}">${DMC[k].judul.toUpperCase()}<b>${S.dm[k].length}</b></span>`).join("");
-const fl=([k,l,ty,rq,op])=>`<label>${l}${rq?' <b style="color:#dc2626">*</b>':""}${t==="pic"&&k!=="id"?`<input data-dmf="${k}" list="dltkp" autocomplete="off" placeholder="Ketik untuk cari nama tukang..." value="${qa(f[k]??"")}">`:ty==="select"?`<select data-dmf="${k}">${op.map(o=>`<option value="${qa(o)}" ${f[k]===o?"selected":""}>${o||"- pilih -"}</option>`).join("")}</select>`:`<input data-dmf="${k}" type="${ty}" value="${qa(f[k]??"")}"${k==="nik"?' maxlength="16" inputmode="numeric" placeholder="16 digit"':""}${ty==="tel"?' inputmode="tel"':""}>`}</label>`;
+function dataPage(){const t=dmTab,C=DMC[t],f=dmF[t];if(DMK.some(k=>dmRenum(k))&&!dmRo())save();if(dmEi[t]<0)f.id=dmNext(t);
+const tabs=DMK.map(k=>`<span class="dmt${k===t?" on":""}" data-dm="tab" data-t="${k}">${DMC[k].judul.toUpperCase()}<b>${S.dm[k].length}</b></span>`).join("");
+const fl=([k,l,ty,rq,op])=>`<label>${k==="id"?l+" (OTOMATIS)":l}${rq&&k!=="id"?' <b style="color:#dc2626">*</b>':""}${k==="id"?`<input data-dmf="id" value="${qa(f.id??"")}" readonly tabindex="-1" style="background:#eef1f7;font-weight:700;cursor:not-allowed" title="Otomatis, tidak bisa diubah">`:t==="pic"&&k!=="id"?`<input data-dmf="${k}" list="dltkp" autocomplete="off" placeholder="Ketik untuk cari nama tukang..." value="${qa(f[k]??"")}">`:ty==="select"?`<select data-dmf="${k}">${op.map(o=>`<option value="${qa(o)}" ${f[k]===o?"selected":""}>${o||"- pilih -"}</option>`).join("")}</select>`:`<input data-dmf="${k}" type="${ty}" value="${qa(f[k]??"")}"${k==="nik"?' maxlength="16" inputmode="numeric" placeholder="16 digit"':""}${ty==="tel"?' inputmode="tel"':""}>`}</label>`;
 const k0=f.ktp,ktpInfo=dmPend[t]?`Siap diunggah: ${esc(dmPend[t].nama)} (${Math.max(1,Math.round(dmPend[t].blob.size/1024))} KB)`:k0&&(k0.path||k0.data)?`Foto KTP sudah tersimpan${k0.nama?": "+esc(k0.nama):""}. Pilih file baru untuk menggantinya.`:"Belum ada foto KTP. Wajib diunggah.";
 const q=dmQ.trim().toLowerCase(),rows=S.dm[t].map((r,i)=>[r,i]).filter(([r])=>!q||Object.values(r).some(v=>typeof v==="string"&&v.toLowerCase().includes(q)));
 const KL={hp:"NO. HP",kota:"KOTA",jabatan:"JABATAN",keahlian:"KEAHLIAN",kategori:"JENIS BARANG"},ths=C.kol.map(k=>`<th>${KL[k]||esc(dmLabel(t,k)).toUpperCase()}</th>`).join("");
@@ -54,7 +57,7 @@ if(V("nik")&&!/^\d{16}$/.test(V("nik")))bad.push("NIK harus 16 digit angka");
 ["hp","dhp"].forEach(k=>{if(V(k)){const n=V(k).replace(/\D/g,"").length;if(n<9||n>15||/[^\d+\-\s()]/.test(V(k)))bad.push(dmLabel(t,k)+" tidak valid")}});
 if(V("email")&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(V("email")))bad.push("Format email tidak valid");
 const ed=dmEi[t];if(S.dm[t].some((r,i)=>i!==ed&&String(r.id).toLowerCase()===V("id").toLowerCase()))bad.push("ID "+V("id")+" sudah dipakai");
-if(C.ktp&&V("nik")&&["pic","tkg"].some(x=>S.dm[x].some((r,i)=>!(x===t&&i===ed)&&r.nik===V("nik"))))bad.push("NIK ini sudah terdaftar (PIC/Tukang)");
+if(C.ktp&&V("nik")&&["tkg","vend"].some(x=>S.dm[x].some((r,i)=>!(x===t&&i===ed)&&r.nik===V("nik"))))bad.push("NIK ini sudah terdaftar (Tukang/Vendor)");
 if(t==="pic"){if(!S.dm.tkg.length)bad.push("Data Tukang masih kosong. Isi Data Tukang dulu");else PR.forEach(([k,l])=>{if(V(k)&&!tkFind(V(k)))bad.push(l+": \""+V(k)+"\" tidak ada di Data Tukang")})}
 if(bad.length){alert("Periksa kembali:\n• "+bad.join("\n• "));return}
 let ktp=f.ktp||null;
@@ -70,7 +73,7 @@ else if(a==="tab"){dmTab=b.dataset.t;dmQ="";render()}
 else if(a==="save")dmSave();
 else if(a==="cancel"){dmEi[t]=-1;dmOpen[t]=false;dmF[t]={};dmPend[t]=null;render()}
 else if(a==="e"){dmEi[t]=i;dmF[t]={...S.dm[t][i]};dmPend[t]=null;render()}
-else if(a==="d"){const r=S.dm[t][i];if(!r||!confirm("Hapus data "+(t==="pic"?(r.kepala||r.nama):r.nama)+"?"))return;if(t==="tkg"&&S.dm.pic.some(p=>PR.some(([k])=>p[k]===r.nama))){alert(r.nama+" masih dipakai di Data PIC. Ubah atau hapus data PIC-nya dulu.");return}if(r.ktp&&r.ktp.path&&window.db)Promise.resolve(window.db.storage.from("ktp").remove([r.ktp.path])).catch(()=>{});S.dm[t].splice(i,1);if(dmEi[t]===i){dmEi[t]=-1;dmF[t]={}}save();render()}
+else if(a==="d"){const r=S.dm[t][i];if(!r||!confirm("Hapus data "+(t==="pic"?(r.kepala||r.nama):r.nama)+"?"))return;if(t==="tkg"&&S.dm.pic.some(p=>PR.some(([k])=>p[k]===r.nama))){alert(r.nama+" masih dipakai di Data PIC. Ubah atau hapus data PIC-nya dulu.");return}if(r.ktp&&r.ktp.path&&window.db)Promise.resolve(window.db.storage.from("ktp").remove([r.ktp.path])).catch(()=>{});S.dm[t].splice(i,1);dmRenum(t);if(dmEi[t]===i){dmEi[t]=-1;dmF[t]={}}save();render()}
 else if(a==="v")dmLihat(i);
 else if(a==="k"&&S.dm[t][i])dmFoto(S.dm[t][i])});
 document.addEventListener("input",e=>{if(cur!=="data")return;const t=e.target;if(t.id==="mq"){const p=t.selectionStart;dmQ=t.value;render();const n=document.getElementById("mq");if(n){n.focus();n.setSelectionRange(p,p)}return}
