@@ -21,7 +21,7 @@
     OBJ.forEach(function (k) { if (!d[k] || typeof d[k] !== "object" || Array.isArray(d[k])) d[k] = {}; });
     // Menu Data (suplayer/PIC/tukang): pastikan selalu ada setelah data server dimuat
     if (!d.dm || typeof d.dm !== "object" || Array.isArray(d.dm)) d.dm = {};
-    ["sup", "pic", "tkg"].forEach(function (k) { if (!Array.isArray(d.dm[k])) d.dm[k] = []; });
+    ["sup", "pic", "tkg", "vend"].forEach(function (k) { if (!Array.isArray(d.dm[k])) d.dm[k] = []; });
     return d;
   }
   var sess = null, timer = null, dirty = false, busy = false, roleDone = false;
